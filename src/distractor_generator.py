@@ -281,7 +281,8 @@ def load_ranker(model_dir: Path):
 
 def save_ranker(ranker, vectorizer: CountVectorizer, output_dir: Path):
     output_dir.mkdir(parents=True, exist_ok=True)
-    joblib.dump(ranker, output_dir / "distractor_ranker.pkl")
+    # compress=3 keeps the Random Forest under GitHub's 100 MB file limit (116 MB -> 39 MB)
+    joblib.dump(ranker, output_dir / "distractor_ranker.pkl", compress=3)
     joblib.dump(vectorizer, output_dir / "distractor_vectorizer.pkl")
 
 

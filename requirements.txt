@@ -2,6 +2,7 @@ joblib
 numpy
 pandas
 scipy
-scikit-learn
+# The trained models in models/ were pickled with scikit-learn 1.6.1.
+scikit-learn==1.6.1
 matplotlib
 streamlit

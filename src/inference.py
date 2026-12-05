@@ -74,9 +74,19 @@ def pick_question_stem(*, stem_rotate_key: Optional[int] = None) -> str:
     return QUESTION_STEMS[int(stem_rotate_key) % n]
 
 
+def _phase4_path(model_a_dir: Path) -> Path:
+    """Phase 4 results: ``model_a/unsupervised/`` (where model_a_phase4.py writes them),
+    falling back to the older ``traditional/phase4/`` location."""
+    candidates = [
+        model_a_dir.parent / "unsupervised" / "phase4_results.json",
+        model_a_dir / "phase4" / "phase4_results.json",
+    ]
+    return next((c for c in candidates if c.exists()), candidates[0])
+
+
 def load_phase4_summary(model_a_dir: Path) -> Optional[dict]:
-    """Return Phase 4 JSON summary if ``phase4/phase4_results.json`` exists."""
-    path = model_a_dir / "phase4" / "phase4_results.json"
+    """Return the Phase 4 JSON summary if it exists."""
+    path = _phase4_path(model_a_dir)
     if not path.exists():
         return None
     try:
@@ -102,7 +112,7 @@ def _artifact_status_extended(model_a_dir: Path, distractor_dir: Path, hint_dir:
     base["qg_ranker"] = (model_a_dir / "qg_ranker.pkl").exists()
     base["svm_calibrated"] = (model_a_dir / "svm_calibrated.pkl").exists()
     base["stacking_meta_lr"] = (model_a_dir / "ensemble_stacking_meta_lr.pkl").exists()
-    base["phase4_results"] = (model_a_dir / "phase4" / "phase4_results.json").exists()
+    base["phase4_results"] = _phase4_path(model_a_dir).exists()
     return base
 
 
@@ -116,7 +126,7 @@ def models_available() -> Dict[str, Any]:
             "model_a": str(DEFAULT_MODEL_A_DIR),
             "distractor": str(DEFAULT_DISTRACTOR_DIR),
             "hints": str(DEFAULT_HINT_DIR),
-            "phase4_json": str(DEFAULT_MODEL_A_DIR / "phase4" / "phase4_results.json"),
+            "phase4_json": str(_phase4_path(DEFAULT_MODEL_A_DIR)),
         },
         "loaded": flags,
     }

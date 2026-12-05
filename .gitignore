@@ -58,4 +58,4 @@ Thumbs.db
 *.pem
 *.key
 secrets.json
-models/model_b/distractor/distractor_ranker.pkl
+models/model_b/distractor/distractor_ranker.uncompressed.pkl
